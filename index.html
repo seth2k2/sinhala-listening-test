@@ -53,8 +53,8 @@ const $ = q => app.querySelector(q);
 
 function intro() {
   show(`<h1>Sinhala listening test</h1>
-  <p>This is a research study on Sinhala speech. You will listen to short Sinhala clips and rate how natural each voice sounds. At the end, you will type what you hear in 10 short sentences.</p>
-  <ul><li>It takes about 15 minutes.</li><li>Find a quiet place and use headphones if you can.</li><li>There are no wrong answers. Tell us what you think.</li><li>You will need to type in Sinhala in the last part.</li></ul>
+  <p>This test measures how good a Sinhala voice model is. You will listen to short Sinhala clips and rate how natural each voice sounds. At the end, you will type what you hear in 10 short sentences.</p>
+  <ul><li>It takes about 15 minutes.</li><li>Find a quiet place and use headphones if you can.</li><li>Answer only from what you actually hear. Do not guess or assume.</li><li>You will need to type in Sinhala in the last part.</li></ul>
   <p class="soft">We do not ask for your name, phone number or email. Your answers are used only for research. You can stop at any time; answers are sent only when you finish.</p>
   <form id="f">
    <label><span>Is Sinhala your first language?</span><select name="native" required><option value="">Choose</option><option value="yes">Yes</option><option value="no">No</option></select></label>
@@ -97,7 +97,7 @@ function player(clip, max, onEnd) {
 
 function rate(clip, again, kind) {
   const all = S.plan.filter(p => p[0] === kind).length, at = S.plan.slice(0, S.step + 1).filter(p => p[0] === kind).length;
-  show(`${bar()}<h2>${kind === "practice" ? "Practice" : "Clip"} ${at} of ${all}</h2><p>How natural does this voice sound?</p>
+  show(`${bar()}<h2>${kind === "practice" ? "Practice" : "Clip"} ${at} of ${all}</h2><p>How natural does this voice sound? <b>Rate exactly what you hear.</b></p>
   <button class="play"></button><div class="rate" role="radiogroup" aria-label="Naturalness">${SCALE.map(([v, si, en]) =>
     `<button role="radio" aria-checked="false" data-v="${v}" disabled><b>${v}</b><span>${si}<br><small lang="en">${en}</small></span></button>`).join("")}</div>
   <p class="warn"></p><button class="go" disabled>Next</button>`);
@@ -108,14 +108,15 @@ function rate(clip, again, kind) {
 }
 
 function info() { show(`${bar()}<h2>Practice finished</h2><p>You will now hear ${S.plan.filter(p => p[0] === "rate").length} clips. After each one, give a score from 1 to 5.</p>
-  <p>Judge only <b>how natural the voice sounds</b>, not the meaning of the words.</p><button class="go">Begin</button>`); $(".go").onclick = advance; }
+  <p>Judge only <b>how natural the voice sounds</b>, not the meaning of the words.</p>
+  <p>Rate exactly what you hear. If a word is missing or unclear, do not fill it in with a guess or assume what it should have been.</p><button class="go">Begin</button>`); $(".go").onclick = advance; }
 function susinfo() { show(`${bar()}<h2>Last part</h2><p>You will now hear ${CLIPS.sus.length} short sentences. <b>Type exactly what you hear, in Sinhala letters.</b></p>
-  <p>These sentences do not make sense, and that is intended. Do not guess; type only the words you heard. You can play each sentence twice at most.</p><button class="go">Continue</button>`); $(".go").onclick = advance; }
+  <p>These sentences do not make sense, and that is intended. Do not guess, assume or correct anything, even if a word seems wrong. If you miss a word, leave it out. You can play each sentence twice at most.</p><button class="go">Continue</button>`); $(".go").onclick = advance; }
 
 function sus(clip) {
   const all = CLIPS.sus.length, at = S.sus.length + 1;
   show(`${bar()}<h2>Sentence ${at} of ${all}</h2><button class="play"></button>
-  <label><span>Type what you heard, in Sinhala</span><textarea rows="2" lang="si" autocomplete="off" autocorrect="off" spellcheck="false" maxlength="300" disabled></textarea></label>
+  <label><span>Type exactly what you heard, in Sinhala. No guesses.</span><textarea rows="2" lang="si" autocomplete="off" autocorrect="off" spellcheck="false" maxlength="300" disabled></textarea></label>
   <label class="check"><input type="checkbox" disabled><span>I could not understand anything</span></label><p class="warn"></p><button class="go" disabled>Next</button>`);
   const t = $("textarea"), c = $("input"), ok = () => $(".go").disabled = !(t.value.trim() || c.checked);
   const plays = player(clip, 2, () => { t.disabled = c.disabled = false; }); t.oninput = c.onchange = ok;
