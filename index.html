@@ -72,7 +72,7 @@ function intro() {
     S = { participant: Array.from(crypto.getRandomValues(new Uint8Array(12)), x => (x % 36).toString(36)).join(""), group,
       about: { native: d.get("native"), age: d.get("age"), gender: d.get("gender"), headphones: d.get("headphones"), device: /Mobi|Android/i.test(navigator.userAgent) ? "phone" : "computer" },
       started: new Date().toISOString(), step: 0, ratings: [], sus: [],
-      plan: [...CLIPS.practice.map(c => ["practice", c]), ["info"], ...order.map(c => ["rate", c]), ["rate", again, true], ["susinfo"], ...shuffle(CLIPS.sus).map(c => ["sus", c])] };
+      plan: [["guide"], ...CLIPS.practice.map(c => ["practice", c]), ["info"], ...order.map(c => ["rate", c]), ["rate", again, true], ["susinfo"], ...shuffle(CLIPS.sus).map(c => ["sus", c])] };
     save(); next();
   };
 }
@@ -80,7 +80,7 @@ function intro() {
 function next() {
   if (S.step >= S.plan.length) return finish();
   const [kind, clip, again] = S.plan[S.step];
-  ({ practice: rate, rate, info, susinfo, sus })[kind](clip, again, kind);
+  ({ guide, practice: rate, rate, info, susinfo, sus })[kind](clip, again, kind);
 }
 const advance = () => { S.step++; save(); next(); };
 const bar = () => `<div class="bar" role="progressbar" aria-valuemin="0" aria-valuemax="${S.plan.length}" aria-valuenow="${S.step}"><i style="width:${100 * S.step / S.plan.length}%"></i></div>`;
@@ -98,6 +98,7 @@ function player(clip, max, onEnd) {
 function rate(clip, again, kind) {
   const all = S.plan.filter(p => p[0] === kind).length, at = S.plan.slice(0, S.step + 1).filter(p => p[0] === kind).length;
   show(`${bar()}<h2>${kind === "practice" ? "Practice" : "Clip"} ${at} of ${all}</h2><p>How natural does this voice sound? <b>Rate exactly what you hear.</b></p>
+  <p class="soft">Give one overall score for the voice, pronunciation and rhythm. Ignore background noise.</p>
   <button class="play"></button><div class="rate" role="radiogroup" aria-label="Naturalness">${SCALE.map(([v, si, en]) =>
     `<button role="radio" aria-checked="false" data-v="${v}" disabled><b>${v}</b><span>${si}<br><small lang="en">${en}</small></span></button>`).join("")}</div>
   <p class="warn"></p><button class="go" disabled>Next</button>`);
@@ -107,8 +108,15 @@ function rate(clip, again, kind) {
   $(".go").onclick = () => { if (kind === "rate") S.ratings.push({ clip, rating: pick, plays: plays(), repeat: !!again }); advance(); };
 }
 
+function guide() { show(`${bar()}<h2>How to rate</h2><p>For each clip, ask yourself: <b>how much does this sound like a real person speaking Sinhala?</b></p>
+  <p>Think about all of these together, then give <b>one overall score</b>:</p>
+  <ul><li>Does the voice sound human, or robotic?</li><li>Are the words pronounced clearly and correctly?</li><li>Are the rhythm, pauses and tone like normal speech?</li></ul>
+  <p>Do not base your score on only one of these.</p>
+  <p><b>Do not lower the score for:</b></p>
+  <ul><li>background noise or poor recording quality</li><li>what the sentence says</li><li>whether you like the voice or accent</li></ul>
+  <p>Use the same approach for every clip. We start with ${CLIPS.practice.length} practice clips.</p><button class="go">Start practice</button>`); $(".go").onclick = advance; }
 function info() { show(`${bar()}<h2>Practice finished</h2><p>You will now hear ${S.plan.filter(p => p[0] === "rate").length} clips. After each one, give a score from 1 to 5.</p>
-  <p>Judge only <b>how natural the voice sounds</b>, not the meaning of the words.</p>
+  <p>Give one overall score for <b>how much it sounds like a real person speaking</b>. Ignore background noise and the meaning of the words.</p>
   <p>Rate exactly what you hear. If a word is missing or unclear, do not fill it in with a guess or assume what it should have been.</p><button class="go">Begin</button>`); $(".go").onclick = advance; }
 function susinfo() { show(`${bar()}<h2>Last part</h2><p>You will now hear ${CLIPS.sus.length} short sentences. <b>Type exactly what you hear, in Sinhala letters.</b></p>
   <p>These sentences do not make sense, and that is intended. Do not guess, assume or correct anything, even if a word seems wrong. If you miss a word, leave it out. <b>You can play each sentence up to 10 times.</b></p><button class="go">Continue</button>`); $(".go").onclick = advance; }
