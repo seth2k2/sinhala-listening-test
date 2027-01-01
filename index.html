@@ -54,7 +54,7 @@ const $ = q => app.querySelector(q);
 function intro() {
   show(`<h1>Sinhala listening test</h1>
   <p>This test measures how good a Sinhala voice model is. You will listen to short Sinhala clips and rate how natural each voice sounds. At the end, you will type what you hear in 10 short sentences.</p>
-  <ul><li>It takes about 15 minutes.</li><li>Find a quiet place and use headphones if you can.</li><li>Answer only from what you actually hear. Do not guess or assume.</li><li>You will need to type in Sinhala in the last part.</li></ul>
+  <ul><li>It takes about 15 minutes.</li><li>Find a quiet place and use headphones if you can.</li><li>Answer only from what you actually hear. Do not guess or assume.</li><li>You will need to type in Sinhala in the last part. There, you can play each sentence only 5 times.</li></ul>
   <p class="soft">We do not ask for your name, phone number or email. Your answers are used only for research. You can stop at any time; answers are sent only when you finish.</p>
   <form id="f">
    <label><span>Is Sinhala your first language?</span><select name="native" required><option value="">Choose</option><option value="yes">Yes</option><option value="no">No</option></select></label>
@@ -111,7 +111,7 @@ function info() { show(`${bar()}<h2>Practice finished</h2><p>You will now hear $
   <p>Judge only <b>how natural the voice sounds</b>, not the meaning of the words.</p>
   <p>Rate exactly what you hear. If a word is missing or unclear, do not fill it in with a guess or assume what it should have been.</p><button class="go">Begin</button>`); $(".go").onclick = advance; }
 function susinfo() { show(`${bar()}<h2>Last part</h2><p>You will now hear ${CLIPS.sus.length} short sentences. <b>Type exactly what you hear, in Sinhala letters.</b></p>
-  <p>These sentences do not make sense, and that is intended. Do not guess, assume or correct anything, even if a word seems wrong. If you miss a word, leave it out. You can play each sentence twice at most.</p><button class="go">Continue</button>`); $(".go").onclick = advance; }
+  <p>These sentences do not make sense, and that is intended. Do not guess, assume or correct anything, even if a word seems wrong. If you miss a word, leave it out. <b>You can play each sentence only 5 times.</b></p><button class="go">Continue</button>`); $(".go").onclick = advance; }
 
 function sus(clip) {
   const all = CLIPS.sus.length, at = S.sus.length + 1;
@@ -119,7 +119,7 @@ function sus(clip) {
   <label><span>Type exactly what you heard, in Sinhala. No guesses. If a word sounds weird or is pronounced wrong, type it the way you heard it.</span><textarea rows="2" lang="si" autocomplete="off" autocorrect="off" spellcheck="false" maxlength="300" disabled></textarea></label>
   <label class="check"><input type="checkbox" disabled><span>I could not understand anything</span></label><p class="warn"></p><button class="go" disabled>Next</button>`);
   const t = $("textarea"), c = $("input"), ok = () => $(".go").disabled = !(t.value.trim() || c.checked);
-  const plays = player(clip, 2, () => { t.disabled = c.disabled = false; }); t.oninput = c.onchange = ok;
+  const plays = player(clip, 5, () => { t.disabled = c.disabled = false; }); t.oninput = c.onchange = ok;
   $(".go").onclick = () => { S.sus.push({ clip, text: t.value.trim(), plays: plays() }); advance(); };
 }
 
