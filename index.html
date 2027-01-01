@@ -137,9 +137,7 @@ async function finish() {
   <a id="d" download="answers-${participant}.json">Download my answers</a>`);
   $("#r").onclick = finish; $("#d").href = URL.createObjectURL(new Blob([body], { type: "application/json" }));
 }
-function thanks() { show(`<h1>Thank you!</h1><p>Your answers were received. You can close this page now.</p>
-  <p>Some of the clips were real people and some were made by a computer. Please do not tell this to anyone who has not taken the test yet.</p>
-  <p class="soft">Your code: <b>${S.participant}</b><br>Give this code if you want your answers removed.</p>`); }
+function thanks() { show(`<h1>Thank you!</h1><p>Your answers were received. You can close this page now.</p>`); }
 
 S ? next() : intro();
 </script>
