@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="si">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>සිංහල හඬ ඇසීමේ පරීක්ෂණය</title>
+<style>
+:root { --ink:#17232b; --soft:#56656f; --line:#cfd8dc; --paper:#f4f7f7; --card:#fff; --main:#0b6b66; --main-ink:#fff; --pick:#e0f1ef; --warn:#a33a1c; }
+@media (prefers-color-scheme: dark) {
+  :root { --ink:#e8eef0; --soft:#a5b4bb; --line:#3a4a52; --paper:#121b20; --card:#1b272e; --main:#4fc0b6; --main-ink:#07211f; --pick:#1d4541; --warn:#ff9c7d; } }
+* { box-sizing:border-box; }
+body { margin:0; background:var(--paper); color:var(--ink); font:17px/1.6 "Noto Sans Sinhala","Iskoola Pota","Nirmala UI",system-ui,sans-serif; }
+main { max-width:560px; margin:0 auto; padding:20px 16px 48px; }
+a { color:var(--main); }
+h1 { font-size:1.5rem; line-height:1.35; margin:8px 0 12px; text-wrap:balance; }
+h2 { font-size:1.2rem; margin:0 0 8px; }
+p, li { margin:0 0 10px; } ul { padding-left:20px; margin:0 0 14px; }
+small, .soft { color:var(--soft); font-size:.92rem; }
+.bar { height:6px; background:var(--line); border-radius:3px; overflow:hidden; margin:4px 0 20px; }
+.bar i { display:block; height:100%; background:var(--main); transition:width .2s; }
+button { font:inherit; color:inherit; cursor:pointer; border-radius:10px; }
+button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible { outline:3px solid var(--main); outline-offset:2px; }
+.go { width:100%; min-height:52px; border:0; background:var(--main); color:var(--main-ink); font-weight:600; margin-top:16px; }
+.go:disabled { background:var(--line); color:var(--soft); cursor:default; }
+.play { width:100%; min-height:72px; border:2px solid var(--main); background:var(--card); color:var(--main); font-weight:600; font-size:1.1rem; margin:8px 0 20px; }
+.play:disabled { border-color:var(--line); color:var(--soft); cursor:default; }
+.rate { display:grid; gap:8px; }
+.rate button { min-height:52px; display:flex; align-items:center; gap:14px; padding:6px 16px; text-align:left; border:1px solid var(--line); background:var(--card); }
+.rate button b { font-size:1.25rem; min-width:1ch; }
+.rate button[aria-checked=true] { border-color:var(--main); background:var(--pick); box-shadow:inset 0 0 0 1px var(--main); }
+.rate button:disabled { opacity:.45; cursor:default; }
+label { display:block; margin:0 0 14px; } label span { display:block; margin-bottom:4px; }
+select, textarea { width:100%; font:inherit; color:inherit; background:var(--card); border:1px solid var(--line); border-radius:10px; padding:11px 12px; }
+.check { display:flex; gap:12px; align-items:flex-start; } .check input { width:22px; height:22px; margin-top:3px; flex:none; accent-color:var(--main); }
+.warn { color:var(--warn); min-height:1.6em; margin:10px 0 0; }
+</style>
+</head>
+<body>
+<main id="app" aria-live="polite"></main>
+<script src="config.js"></script>
+<script src="clips.js"></script>
+<script>
+"use strict";
+const app = document.getElementById("app"), KEY = "listening-test-v1", audio = new Audio();
+const SCALE = [[5, "ඉතා ස්වාභාවිකයි", "Excellent"], [4, "ස්වාභාවිකයි", "Good"], [3, "සාමාන්‍යයි", "Fair"], [2, "අස්වාභාවිකයි", "Poor"], [1, "ඉතා අස්වාභාවිකයි", "Bad"]];
+const shuffle = a => { a = [...a]; for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} };
+let S = null; try { S = JSON.parse(localStorage.getItem(KEY)); } catch (e) {}
+
+function show(html) { audio.pause(); app.innerHTML = html; window.scrollTo(0, 0); }
+const $ = q => app.querySelector(q);
+
+function intro() {
+  show(`<h1>සිංහල හඬ ඇසීමේ පරීක්ෂණය</h1>
+  <p>මෙය සිංහල කථනය පිළිබඳ පර්යේෂණයකි. කෙටි හඬ පටවලට සවන් දී, ඒවා කොතරම් ස්වාභාවිකදැයි ඔබේ අදහස දෙන්න.</p>
+  <ul><li>මිනිත්තු 15ක් පමණ ගතවේ.</li><li>නිස්කලංක තැනක සිට, හැකි නම් හෙඩ්ෆෝන් භාවිත කරන්න.</li><li>වැරදි පිළිතුරු නැත. ඔබට දැනෙන දේ පවසන්න.</li></ul>
+  <p class="soft">ඔබේ නම, දුරකථන අංකය හෝ ඊමේල් ලිපිනය අසන්නේ නැත. පිළිතුරු පර්යේෂණය සඳහා පමණක් භාවිත වේ. ඕනෑම වේලාවක නතර කළ හැකිය; අවසන් කළ පසු පමණක් පිළිතුරු යැවේ.</p>
+  <form id="f">
+   <label><span>ඔබේ මව් භාෂාව සිංහලද?</span><select name="native" required><option value="">තෝරන්න</option><option value="yes">ඔව්</option><option value="no">නැහැ</option></select></label>
+   <label><span>වයස</span><select name="age" required><option value="">තෝරන්න</option><option>18-25</option><option>26-35</option><option>36-50</option><option>51+</option></select></label>
+   <label><span>ස්ත්‍රී / පුරුෂ භාවය</span><select name="gender" required><option value="">තෝරන්න</option><option value="female">ස්ත්‍රී</option><option value="male">පුරුෂ</option><option value="other">වෙනත්</option><option value="not_said">කියන්න කැමති නැහැ</option></select></label>
+   <label><span>සවන් දෙන්නේ කුමකින්ද?</span><select name="headphones" required><option value="">තෝරන්න</option><option value="yes">හෙඩ්ෆෝන් / ඉයර්ෆෝන්</option><option value="no">ස්පීකරය</option></select></label>
+   <label class="check"><input type="checkbox" name="ok" required><span>මගේ වයස අවුරුදු 18ට වැඩිය. මම කැමැත්තෙන් සහභාගි වෙමි.</span></label>
+   <button class="go">ආරම්භ කරන්න</button></form>`);
+  $("#f").onsubmit = async e => {
+    e.preventDefault(); const d = new FormData(e.target), b = $(".go"); b.disabled = true; b.textContent = "සූදානම් වෙමින්…";
+    let group = Math.random() < .5 ? "A" : "B";
+    try { const c = new AbortController(); setTimeout(() => c.abort(), 8000);
+      const r = await (await fetch(CONFIG.endpoint, { signal: c.signal })).json(); if (r.group === "A" || r.group === "B") group = r.group; } catch (err) {}
+    const order = shuffle(CLIPS[group]), again = order[Math.floor(Math.random() * 8)];
+    S = { participant: Array.from(crypto.getRandomValues(new Uint8Array(12)), x => (x % 36).toString(36)).join(""), group,
+      about: { native: d.get("native"), age: d.get("age"), gender: d.get("gender"), headphones: d.get("headphones"), device: /Mobi|Android/i.test(navigator.userAgent) ? "phone" : "computer" },
+      started: new Date().toISOString(), step: 0, ratings: [], sus: [],
+      plan: [...CLIPS.practice.map(c => ["practice", c]), ["info"], ...order.map(c => ["rate", c]), ["rate", again, true], ["susinfo"], ...shuffle(CLIPS.sus).map(c => ["sus", c])] };
+    save(); next();
+  };
+}
+
+function next() {
+  if (S.step >= S.plan.length) return finish();
+  const [kind, clip, again] = S.plan[S.step];
+  ({ practice: rate, rate, info, susinfo, sus })[kind](clip, again, kind);
+}
+const advance = () => { S.step++; save(); next(); };
+const bar = () => `<div class="bar" role="progressbar" aria-valuemin="0" aria-valuemax="${S.plan.length}" aria-valuenow="${S.step}"><i style="width:${100 * S.step / S.plan.length}%"></i></div>`;
+
+function player(clip, max, onEnd) {
+  const b = $(".play"), w = $(".warn"); let n = 0; audio.src = `audio/${clip}.mp3`; audio.preload = "auto";
+  const idle = () => { b.disabled = n >= max; b.textContent = n >= max ? "වාර ගණන අවසන්" : n ? "▶ නැවත අසන්න" : "▶ අසන්න"; };
+  audio.onended = () => { n++; idle(); onEnd(n); };
+  audio.onerror = () => { b.disabled = false; b.textContent = "▶ නැවත උත්සාහ කරන්න"; w.textContent = "හඬ පටය පූරණය වුණේ නැහැ. අන්තර්ජාල සම්බන්ධතාව පරීක්ෂා කරන්න."; audio.load(); };
+  b.onclick = () => { w.textContent = ""; b.disabled = true; b.textContent = "වාදනය වෙමින්…"; audio.currentTime = 0;
+    audio.play().catch(() => audio.onerror()); };
+  idle(); return () => n;
+}
+
+function rate(clip, again, kind) {
+  const all = S.plan.filter(p => p[0] === kind).length, at = S.plan.slice(0, S.step + 1).filter(p => p[0] === kind).length;
+  show(`${bar()}<h2>${kind === "practice" ? "පුහුණුව" : "හඬ පටය"} ${at} / ${all}</h2><p>මෙම හඬ කොතරම් ස්වාභාවිකද?</p>
+  <button class="play"></button><div class="rate" role="radiogroup" aria-label="ස්වාභාවික බව">${SCALE.map(([v, si, en]) =>
+    `<button role="radio" aria-checked="false" data-v="${v}" disabled><b>${v}</b><span>${si}<br><small lang="en">${en}</small></span></button>`).join("")}</div>
+  <p class="warn"></p><button class="go" disabled>ඊළඟ</button>`);
+  let pick = 0; const plays = player(clip, 99, () => app.querySelectorAll(".rate button").forEach(b => b.disabled = false));
+  app.querySelectorAll(".rate button").forEach(b => b.onclick = () => { pick = +b.dataset.v;
+    app.querySelectorAll(".rate button").forEach(x => x.setAttribute("aria-checked", x === b)); $(".go").disabled = false; });
+  $(".go").onclick = () => { if (kind === "rate") S.ratings.push({ clip, rating: pick, plays: plays(), repeat: !!again }); advance(); };
+}
+
+function info() { show(`${bar()}<h2>පුහුණුව අවසන්</h2><p>දැන් හඬ පට ${S.plan.filter(p => p[0] === "rate").length}ක් ඇසෙයි. එක් එක් හඬ පටය අවසන් වූ පසු 1 සිට 5 දක්වා ලකුණු දෙන්න.</p>
+  <p>වචනවල තේරුම නොව, <b>හඬේ ස්වාභාවික බව</b> පමණක් සලකන්න.</p><button class="go">පටන් ගන්න</button>`); $(".go").onclick = advance; }
+function susinfo() { show(`${bar()}<h2>අවසන් කොටස</h2><p>දැන් කෙටි වාක්‍ය ${CLIPS.sus.length}ක් ඇසෙයි. <b>ඇසෙන දේ ඒ විදියටම සිංහලෙන් ලියන්න.</b></p>
+  <p>මේ වාක්‍යවලට තේරුමක් නැත. එය සාමාන්‍යයි; අනුමාන නොකර, ඇසුණු වචන පමණක් ලියන්න. එක වාක්‍යයක් දෙවරක් පමණක් ඇසිය හැකිය.</p><button class="go">ඉදිරියට</button>`); $(".go").onclick = advance; }
+
+function sus(clip) {
+  const all = CLIPS.sus.length, at = S.sus.length + 1;
+  show(`${bar()}<h2>වාක්‍යය ${at} / ${all}</h2><button class="play"></button>
+  <label><span>ඇසුණු දේ ලියන්න</span><textarea rows="2" lang="si" autocomplete="off" autocorrect="off" spellcheck="false" maxlength="300" disabled></textarea></label>
+  <label class="check"><input type="checkbox" disabled><span>කිසිවක් තේරුණේ නැහැ</span></label><p class="warn"></p><button class="go" disabled>ඊළඟ</button>`);
+  const t = $("textarea"), c = $("input"), ok = () => $(".go").disabled = !(t.value.trim() || c.checked);
+  const plays = player(clip, 2, () => { t.disabled = c.disabled = false; }); t.oninput = c.onchange = ok;
+  $(".go").onclick = () => { S.sus.push({ clip, text: t.value.trim(), plays: plays() }); advance(); };
+}
+
+async function finish() {
+  if (!S.finished) { S.finished = new Date().toISOString(); S.minutes = Math.round((new Date(S.finished) - new Date(S.started)) / 6000) / 10; save(); }
+  if (S.sent) return thanks();
+  show(`<h1>පිළිතුරු යවමින්…</h1><p>මෙම පිටුව වසන්න එපා.</p>`);
+  const { participant, group, about, started, finished, minutes, ratings, sus } = S, body = JSON.stringify({ participant, group, about, started, finished, minutes, ratings, sus });
+  for (let k = 0; k < 3; k++) {
+    try { const r = await (await fetch(CONFIG.endpoint, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body })).json();
+      if (r.ok) { S.sent = true; save(); return thanks(); } } catch (e) {}
+    await new Promise(r => setTimeout(r, 1500 * (k + 1)));
+  }
+  show(`<h1>පිළිතුරු යැවුණේ නැහැ</h1><p>ඔබේ පිළිතුරු මෙම උපාංගයේ සුරක්ෂිතයි. අන්තර්ජාල සම්බන්ධතාව පරීක්ෂා කර නැවත උත්සාහ කරන්න.</p>
+  <button class="go" id="r">නැවත යවන්න</button><p style="margin-top:20px">තවමත් නොයැවේ නම්, ගොනුව බාගත කර ඔබට මෙම සබැඳිය එවූ කෙනාට යවන්න.</p>
+  <a id="d" download="answers-${participant}.json">පිළිතුරු ගොනුව බාගන්න</a>`);
+  $("#r").onclick = finish; $("#d").href = URL.createObjectURL(new Blob([body], { type: "application/json" }));
+}
+function thanks() { show(`<h1>බොහොම ස්තුතියි!</h1><p>ඔබේ පිළිතුරු ලැබුණා. දැන් මෙම පිටුව වසා දැමිය හැකිය.</p>
+  <p>ඔබට ඇසුණු හඬ පට සමහරක් සැබෑ මිනිසුන්ගේ ය; අනෙක්වා පරිගණකයකින් නිපදවූ ඒවා ය. තවම සහභාගි නොවූ අයට මේ ගැන නොකියන්න.</p>
+  <p class="soft">ඔබේ කේතය: <b>${S.participant}</b><br>පිළිතුරු ඉවත් කරවා ගැනීමට අවශ්‍ය නම් මෙම කේතය දෙන්න.</p>`); }
+
+S ? next() : intro();
+</script>
+</body>
+</html>
