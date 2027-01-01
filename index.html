@@ -116,7 +116,7 @@ function susinfo() { show(`${bar()}<h2>Last part</h2><p>You will now hear ${CLIP
 function sus(clip) {
   const all = CLIPS.sus.length, at = S.sus.length + 1;
   show(`${bar()}<h2>Sentence ${at} of ${all}</h2><button class="play"></button>
-  <label><span>Type exactly what you heard, in Sinhala. No guesses.</span><textarea rows="2" lang="si" autocomplete="off" autocorrect="off" spellcheck="false" maxlength="300" disabled></textarea></label>
+  <label><span>Type exactly what you heard, in Sinhala. No guesses. If a word sounds weird or is pronounced wrong, type it the way you heard it.</span><textarea rows="2" lang="si" autocomplete="off" autocorrect="off" spellcheck="false" maxlength="300" disabled></textarea></label>
   <label class="check"><input type="checkbox" disabled><span>I could not understand anything</span></label><p class="warn"></p><button class="go" disabled>Next</button>`);
   const t = $("textarea"), c = $("input"), ok = () => $(".go").disabled = !(t.value.trim() || c.checked);
   const plays = player(clip, 2, () => { t.disabled = c.disabled = false; }); t.oninput = c.onchange = ok;
